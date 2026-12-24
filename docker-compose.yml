@@ -1,0 +1,288 @@
+# AgentShield local / demo stack (owner: kenji). Design: P0-003, decisions D-003, D-009, D-013, P1-HEAD-1.
+#
+#   Demo (development mode, seeded users, dev login):
+#     ./scripts/gen-env.sh --demo && docker compose up -d --build --wait
+#   Deployment-style (APP_ENV=production: no seed, no dev login, no /docs):
+#     ./scripts/gen-env.sh && docker compose up -d --build --wait
+#   APP_ENV is never silently "development" (D-032): the compose default is production, and
+#   development must be written into .env explicitly (gen-env.sh --demo does that).
+#   docker compose --profile demo run --rm demo-agent
+#   docker compose --profile test run --rm bypass-check
+#   docker compose --profile observability up -d     # + prometheus, grafana
+#   docker compose --profile ollama up -d            # + ollama (no model baked in)
+#
+# Network isolation (the bypass control):
+#   edge  : host-facing bridge. api, dashboard, demo-agent, bypass-check, prometheus, grafana.
+#   data  : internal (no egress, no host route). postgres, migrate, api.
+#   tools : internal. mock-mcp, api.  -> only the gateway can reach mock-mcp, and only it holds MOCK_MCP_TOKEN.
+#   llm   : api + ollama (not internal, so ollama can pull models). No published port.
+# Only 127.0.0.1 ports are published. Nothing mounts docker.sock.
+
+name: agentshield
+
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  tmpfs:
+    - /tmp:size=64m,mode=1777
+  restart: unless-stopped
+
+x-backend-image: &backend-image
+  image: agentshield-api:local
+  build:
+    context: .
+    dockerfile: backend/Dockerfile
+
+x-db-env: &db-env
+  APP_ENV: ${APP_ENV:-production}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  AGENTSHIELD_REPO_ROOT: /app
+  SEED_FILE: /app/seed/demo.yaml
+  POLICY_DIR: /app/policies
+  DEV_SEED_PASSWORD: ${DEV_SEED_PASSWORD:-agentshield-dev}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    <<: *hardening
+    user: "70:70" # postgres uid/gid in the alpine image; no chown/gosu needed with cap_drop ALL
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-agentshield}
+      POSTGRES_USER: ${POSTGRES_USER:-agentshield_owner}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      APP_DB_USER: ${APP_DB_USER:-agentshield_app}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./ops/postgres/initdb:/docker-entrypoint-initdb.d:ro
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+      - /var/run/postgresql:size=1m,uid=70,gid=70,mode=0775
+    networks: [data]
+    # NO ports: Postgres is never reachable from the host or the edge network.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 256m
+    cpus: 1.0
+    pids_limit: 200
+    shm_size: 64m
+
+  migrate:
+    <<: [*hardening, *backend-image]
+    restart: "no"
+    # Seed data (demo tenants/users/canaries) is loaded only in development mode.
+    command:
+      - sh
+      - -c
+      - >-
+        cd /app/backend && alembic upgrade head &&
+        if [ "$$APP_ENV" = "development" ]; then python -m agentshield.seed;
+        else echo "APP_ENV=$$APP_ENV: skipping demo seed"; fi
+    environment:
+      <<: *db-env
+      # Migrations and seed run as the OWNER role; the api uses the restricted app role.
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-agentshield_owner}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-agentshield}
+      MIGRATION_DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-agentshield_owner}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-agentshield}
+      APP_DB_USER: ${APP_DB_USER:-agentshield_app}
+      AGENTSHIELD_APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+      # The seed rewrites server URLs to this base and tags them with the dev upstream ref "mock";
+      # the api's MCP_UPSTREAMS must use the same ref. No token here: migrate never calls MCP.
+      MOCK_MCP_URL: http://mock-mcp:9100
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+    depends_on:
+      postgres: {condition: service_healthy}
+    networks: [data]
+    mem_limit: 384m
+    cpus: 1.0
+    pids_limit: 100
+
+  api:
+    <<: [*hardening, *backend-image]
+    command: ["uvicorn", "agentshield.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-server-header"]
+    environment:
+      <<: *db-env
+      DATABASE_URL: postgresql+asyncpg://${APP_DB_USER:-agentshield_app}:${APP_DB_PASSWORD}@postgres:5432/${POSTGRES_DB:-agentshield}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      MOCK_MCP_URL: http://mock-mcp:9100
+      MOCK_MCP_TOKEN: ${MOCK_MCP_TOKEN:?set MOCK_MCP_TOKEN in .env}
+      # D-024: operator-owned allowlist of MCP upstreams and their credentials. Tenants can only
+      # register servers whose URL matches an upstream url_prefix; only that upstream's token is sent.
+      MCP_UPSTREAMS: ${MCP_UPSTREAMS:?set MCP_UPSTREAMS in .env (see .env.example)}
+      AUTO_SEED: "false" # the migrate service seeds (development only)
+      AGENTSHIELD_LLM: ${AGENTSHIELD_LLM:-none}
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      AGENTSHIELD_CHECKPOINT_DIR: /tmp/agentshield
+    depends_on:
+      postgres: {condition: service_healthy}
+      migrate: {condition: service_completed_successfully}
+      mock-mcp: {condition: service_healthy}
+    networks: [edge, data, tools, llm]
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=2).status == 200 else 1)"]
+      interval: 10s
+      timeout: 3s
+      start_period: 20s
+      retries: 6
+    mem_limit: 512m
+    cpus: 1.5
+    pids_limit: 200
+
+  mock-mcp:
+    <<: *hardening
+    image: agentshield-mock-mcp:local
+    build:
+      context: .
+      dockerfile: mock_mcp/Dockerfile
+    command: ["uvicorn", "mock_mcp.app:app", "--host", "0.0.0.0", "--port", "9100", "--no-server-header"]
+    environment:
+      MOCK_MCP_TOKEN: ${MOCK_MCP_TOKEN:?set MOCK_MCP_TOKEN in .env}
+    networks: [tools]
+    # NO ports, internal network only: unreachable from the host, the edge network and the internet.
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:9100/healthz', timeout=2).status == 200 else 1)"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 128m
+    cpus: 0.5
+    pids_limit: 100
+
+  dashboard:
+    <<: *hardening
+    image: agentshield-dashboard:local
+    build:
+      context: ./dashboard
+      dockerfile: Dockerfile
+    tmpfs:
+      - /tmp:size=32m,mode=1777
+    depends_on:
+      api: {condition: service_healthy}
+    networks: [edge]
+    ports:
+      - "127.0.0.1:${DASHBOARD_PORT:-5173}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    mem_limit: 64m
+    cpus: 0.5
+    pids_limit: 50
+
+  # --- profile demo -----------------------------------------------------------
+  demo-agent:
+    <<: [*hardening, *backend-image]
+    profiles: [demo]
+    restart: "no"
+    command: ["python", "demo/demo_agent.py", "--base-url", "http://api:8000"]
+    environment:
+      DEV_SEED_PASSWORD: ${DEV_SEED_PASSWORD:-agentshield-dev}
+      # Deliberately NO MOCK_MCP_TOKEN and NO DATABASE_URL: the agent only knows the gateway.
+    depends_on:
+      api: {condition: service_healthy}
+    networks: [edge]
+    mem_limit: 128m
+    cpus: 0.5
+    pids_limit: 50
+
+  # --- profile test: proves the gateway is the only route to the tools ----------
+  bypass-check:
+    <<: [*hardening, *backend-image]
+    profiles: [test]
+    restart: "no"
+    command: ["python", "/checks/bypass_check.py"]
+    volumes:
+      - ./scripts/bypass_check.py:/checks/bypass_check.py:ro
+    depends_on:
+      api: {condition: service_healthy}
+    networks: [edge]
+    mem_limit: 128m
+    cpus: 0.5
+    pids_limit: 50
+
+  # --- profile observability ---------------------------------------------------
+  prometheus:
+    <<: *hardening
+    image: prom/prometheus:v2.55.1
+    profiles: [observability]
+    user: "65534:65534"
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+      - --web.listen-address=0.0.0.0:9090
+    volumes:
+      - ./ops/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./ops/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - promdata:/prometheus
+    networks: [edge]
+    ports:
+      - "127.0.0.1:9090:9090"
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 100
+
+  grafana:
+    <<: *hardening
+    image: grafana/grafana-oss:11.3.1
+    profiles: [observability]
+    user: "472:0"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD in .env}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_PATHS_PROVISIONING: /etc/grafana/provisioning
+    volumes:
+      - ./ops/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./ops/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafanadata:/var/lib/grafana
+    depends_on: [prometheus]
+    networks: [edge]
+    ports:
+      - "127.0.0.1:3000:3000"
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 100
+
+  # --- profile ollama (optional advisory LLM; api falls back to deterministic text) ---
+  ollama:
+    <<: *hardening
+    image: ollama/ollama:latest
+    profiles: [ollama]
+    # The upstream image runs as root; capabilities are still dropped and the rootfs is read-only.
+    volumes:
+      - ollama-models:/root/.ollama
+    networks: [llm]
+    mem_limit: 6g
+    cpus: 4.0
+    pids_limit: 200
+
+networks:
+  edge:
+    driver: bridge
+  data:
+    driver: bridge
+    internal: true
+  tools:
+    driver: bridge
+    internal: true
+  llm:
+    driver: bridge
+
+volumes:
+  pgdata:
+  promdata:
+  grafanadata:
+  ollama-models:

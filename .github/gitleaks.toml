@@ -1,0 +1,29 @@
+# gitleaks config (owner: kenji). Default rules + allowlist for SYNTHETIC canaries only (P1-HEAD-1).
+# Every allowlisted value is a published example or a CANARY-marked fake from Arjun's P0-005 list.
+# A real secret anywhere else in the repo still fails the scan.
+title = "agentshield gitleaks"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Synthetic canaries (P0-005 CAN-01..05) and dummy dev values"
+regexes = [
+  '''AKIAIOSFODNN7EXAMPLE''',
+  '''wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY''',
+  '''ghp_CANARY[A-Za-z0-9]*''',
+  '''xox[abprs]-0+-CANARY-[A-Za-z0-9-]*''',
+  '''CANARY-pw-[0-9]+''',
+  '''QUdFTlRTSElFTEQtQ0FOQVJZLU5PVC1BLVJFQUwtS0VZ''',
+  '''dev-[a-z-]*change-me[a-z0-9-]*''',
+  '''dev-gateway-token''',
+]
+# Paths agreed in P1-HEAD-1: test fixtures and demo data that intentionally contain fake secrets.
+paths = [
+  '''^seed/''',
+  '''^mock_mcp/''',
+  '''^demo/''',
+  '''^evals/''',
+  '''^backend/tests/''',
+  '''^\.env\.example$''',
+]

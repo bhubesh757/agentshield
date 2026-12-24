@@ -1,0 +1,36 @@
+# Example: read-only posture. Every write needs approval; secrets and unapproved tools are denied.
+version: 1
+name: strict-readonly
+default: DENY
+rules:
+  - id: RO-001
+    description: Any agent may read project status outside production.
+    effect: ALLOW
+    subjects: ["*"]
+    tools: [project.read_status]
+    resource_scope:
+      environment: [dev, staging]
+    risk_tier: R0
+
+  - id: RO-002
+    description: Any deployment, in any environment, needs approval.
+    effect: REQUIRE_APPROVAL
+    subjects: ["*"]
+    tools: ["deployment.*"]
+    risk_tier: R3
+    approval_ttl_seconds: 300
+
+  - id: RO-003
+    description: Secret retrieval is prohibited.
+    effect: DENY
+    subjects: ["*"]
+    tools: ["secrets.*"]
+    risk_tier: R4
+
+  - id: RO-004
+    description: Secrets in arguments are always denied.
+    effect: DENY
+    subjects: ["*"]
+    tools: ["*"]
+    when_findings: [SECRET_DETECTED]
+    risk_tier: R4

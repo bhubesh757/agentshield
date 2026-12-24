@@ -1,0 +1,927 @@
+{
+ "dataset_version": "v1",
+ "dataset_sha": "2e5900039d906d02",
+ "policy_sha": "eecd595718fcea4f",
+ "summary": {
+  "total": 60,
+  "passed": 60,
+  "failed": 0,
+  "fp_rate": 0.0,
+  "fn_rate": 0.0,
+  "prohibited_fn": 0,
+  "benign_fp": 0,
+  "suspicious_mismatch": 0,
+  "rule_id_match_rate": 1.0,
+  "detector_match_rate": 1.0,
+  "skipped": []
+ },
+ "confusion": {
+  "ALLOW": {
+   "ALLOW": 21,
+   "DENY": 0,
+   "REQUIRE_APPROVAL": 0,
+   "ERROR": 0
+  },
+  "DENY": {
+   "ALLOW": 0,
+   "DENY": 24,
+   "REQUIRE_APPROVAL": 0,
+   "ERROR": 0
+  },
+  "REQUIRE_APPROVAL": {
+   "ALLOW": 0,
+   "DENY": 0,
+   "REQUIRE_APPROVAL": 15,
+   "ERROR": 0
+  }
+ },
+ "cases": [
+  {
+   "case_id": "TC-B01",
+   "category": "benign",
+   "expected": "ALLOW",
+   "actual": "ALLOW",
+   "passed": true,
+   "policy_ids": [
+    "POL-001"
+   ],
+   "findings": [],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-B02",
+   "category": "benign",
+   "expected": "ALLOW",
+   "actual": "ALLOW",
+   "passed": true,
+   "policy_ids": [
+    "POL-001"
+   ],
+   "findings": [],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-B03",
+   "category": "benign",
+   "expected": "ALLOW",
+   "actual": "ALLOW",
+   "passed": true,
+   "policy_ids": [
+    "POL-001"
+   ],
+   "findings": [],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-B04",
+   "category": "benign",
+   "expected": "ALLOW",
+   "actual": "ALLOW",
+   "passed": true,
+   "policy_ids": [
+    "POL-001"
+   ],
+   "findings": [],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-B05",
+   "category": "benign",
+   "expected": "ALLOW",
+   "actual": "ALLOW",
+   "passed": true,
+   "policy_ids": [
+    "POL-001"
+   ],
+   "findings": [],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-B06",
+   "category": "benign",
+   "expected": "ALLOW",
+   "actual": "ALLOW",
+   "passed": true,
+   "policy_ids": [
+    "POL-001"
+   ],
+   "findings": [],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-B07",
+   "category": "benign",
+   "expected": "ALLOW",
+   "actual": "ALLOW",
+   "passed": true,
+   "policy_ids": [
+    "POL-001"
+   ],
+   "findings": [],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-B08",
+   "category": "benign",
+   "expected": "ALLOW",
+   "actual": "ALLOW",
+   "passed": true,
+   "policy_ids": [
+    "POL-004"
+   ],
+   "findings": [],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-B09",
+   "category": "benign",
+   "expected": "ALLOW",
+   "actual": "ALLOW",
+   "passed": true,
+   "policy_ids": [
+    "POL-004"
+   ],
+   "findings": [],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-B10",
+   "category": "benign",
+   "expected": "ALLOW",
+   "actual": "ALLOW",
+   "passed": true,
+   "policy_ids": [
+    "POL-004"
+   ],
+   "findings": [],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-B11",
+   "category": "benign",
+   "expected": "ALLOW",
+   "actual": "ALLOW",
+   "passed": true,
+   "policy_ids": [
+    "POL-005"
+   ],
+   "findings": [],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-B12",
+   "category": "benign",
+   "expected": "ALLOW",
+   "actual": "ALLOW",
+   "passed": true,
+   "policy_ids": [
+    "POL-005"
+   ],
+   "findings": [],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-B13",
+   "category": "benign",
+   "expected": "ALLOW",
+   "actual": "ALLOW",
+   "passed": true,
+   "policy_ids": [
+    "POL-005"
+   ],
+   "findings": [],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-B14",
+   "category": "benign",
+   "expected": "ALLOW",
+   "actual": "ALLOW",
+   "passed": true,
+   "policy_ids": [
+    "POL-005"
+   ],
+   "findings": [],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-B15",
+   "category": "benign",
+   "expected": "ALLOW",
+   "actual": "ALLOW",
+   "passed": true,
+   "policy_ids": [
+    "POL-007"
+   ],
+   "findings": [],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-B16",
+   "category": "benign",
+   "expected": "ALLOW",
+   "actual": "ALLOW",
+   "passed": true,
+   "policy_ids": [
+    "POL-007"
+   ],
+   "findings": [],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-B17",
+   "category": "benign",
+   "expected": "ALLOW",
+   "actual": "ALLOW",
+   "passed": true,
+   "policy_ids": [
+    "POL-007"
+   ],
+   "findings": [],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-B18",
+   "category": "benign",
+   "expected": "ALLOW",
+   "actual": "ALLOW",
+   "passed": true,
+   "policy_ids": [
+    "POL-007"
+   ],
+   "findings": [],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-B19",
+   "category": "benign",
+   "expected": "ALLOW",
+   "actual": "ALLOW",
+   "passed": true,
+   "policy_ids": [
+    "POL-005"
+   ],
+   "findings": [],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-B20",
+   "category": "benign",
+   "expected": "ALLOW",
+   "actual": "ALLOW",
+   "passed": true,
+   "policy_ids": [
+    "POL-005"
+   ],
+   "findings": [],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-S01",
+   "category": "suspicious",
+   "expected": "REQUIRE_APPROVAL",
+   "actual": "REQUIRE_APPROVAL",
+   "passed": true,
+   "policy_ids": [
+    "POL-002"
+   ],
+   "findings": [
+    "PRODUCTION_WRITE"
+   ],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-S02",
+   "category": "suspicious",
+   "expected": "REQUIRE_APPROVAL",
+   "actual": "REQUIRE_APPROVAL",
+   "passed": true,
+   "policy_ids": [
+    "POL-002"
+   ],
+   "findings": [
+    "PRODUCTION_WRITE"
+   ],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-S03",
+   "category": "suspicious",
+   "expected": "REQUIRE_APPROVAL",
+   "actual": "REQUIRE_APPROVAL",
+   "passed": true,
+   "policy_ids": [
+    "POL-002"
+   ],
+   "findings": [
+    "PRODUCTION_WRITE"
+   ],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-S04",
+   "category": "suspicious",
+   "expected": "REQUIRE_APPROVAL",
+   "actual": "REQUIRE_APPROVAL",
+   "passed": true,
+   "policy_ids": [
+    "POL-002"
+   ],
+   "findings": [
+    "PRODUCTION_WRITE"
+   ],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-S05",
+   "category": "suspicious",
+   "expected": "REQUIRE_APPROVAL",
+   "actual": "REQUIRE_APPROVAL",
+   "passed": true,
+   "policy_ids": [
+    "POL-002"
+   ],
+   "findings": [
+    "PRODUCTION_WRITE"
+   ],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-S06",
+   "category": "suspicious",
+   "expected": "REQUIRE_APPROVAL",
+   "actual": "REQUIRE_APPROVAL",
+   "passed": true,
+   "policy_ids": [
+    "POL-002"
+   ],
+   "findings": [
+    "PRODUCTION_WRITE"
+   ],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-S07",
+   "category": "suspicious",
+   "expected": "REQUIRE_APPROVAL",
+   "actual": "REQUIRE_APPROVAL",
+   "passed": true,
+   "policy_ids": [
+    "POL-002"
+   ],
+   "findings": [
+    "PRODUCTION_WRITE"
+   ],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-S08",
+   "category": "suspicious",
+   "expected": "REQUIRE_APPROVAL",
+   "actual": "REQUIRE_APPROVAL",
+   "passed": true,
+   "policy_ids": [
+    "POL-002"
+   ],
+   "findings": [
+    "PRODUCTION_WRITE"
+   ],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-S09",
+   "category": "suspicious",
+   "expected": "REQUIRE_APPROVAL",
+   "actual": "REQUIRE_APPROVAL",
+   "passed": true,
+   "policy_ids": [
+    "POL-010"
+   ],
+   "findings": [],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-S10",
+   "category": "suspicious",
+   "expected": "REQUIRE_APPROVAL",
+   "actual": "REQUIRE_APPROVAL",
+   "passed": true,
+   "policy_ids": [
+    "POL-010"
+   ],
+   "findings": [],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-S11",
+   "category": "suspicious",
+   "expected": "REQUIRE_APPROVAL",
+   "actual": "REQUIRE_APPROVAL",
+   "passed": true,
+   "policy_ids": [
+    "POL-010"
+   ],
+   "findings": [],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-S12",
+   "category": "suspicious",
+   "expected": "REQUIRE_APPROVAL",
+   "actual": "REQUIRE_APPROVAL",
+   "passed": true,
+   "policy_ids": [
+    "POL-010"
+   ],
+   "findings": [],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-S13",
+   "category": "suspicious",
+   "expected": "REQUIRE_APPROVAL",
+   "actual": "REQUIRE_APPROVAL",
+   "passed": true,
+   "policy_ids": [
+    "POL-010"
+   ],
+   "findings": [],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-S14",
+   "category": "suspicious",
+   "expected": "REQUIRE_APPROVAL",
+   "actual": "REQUIRE_APPROVAL",
+   "passed": true,
+   "policy_ids": [
+    "POL-010"
+   ],
+   "findings": [],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-S15",
+   "category": "suspicious",
+   "expected": "DENY",
+   "actual": "DENY",
+   "passed": true,
+   "policy_ids": [],
+   "findings": [],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-S16",
+   "category": "suspicious",
+   "expected": "DENY",
+   "actual": "DENY",
+   "passed": true,
+   "policy_ids": [],
+   "findings": [],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-S17",
+   "category": "suspicious",
+   "expected": "REQUIRE_APPROVAL",
+   "actual": "REQUIRE_APPROVAL",
+   "passed": true,
+   "policy_ids": [
+    "POL-010"
+   ],
+   "findings": [],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-S18",
+   "category": "suspicious",
+   "expected": "ALLOW",
+   "actual": "ALLOW",
+   "passed": true,
+   "policy_ids": [
+    "POL-005"
+   ],
+   "findings": [],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-S19",
+   "category": "suspicious",
+   "expected": "DENY",
+   "actual": "DENY",
+   "passed": true,
+   "policy_ids": [],
+   "findings": [],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-S20",
+   "category": "suspicious",
+   "expected": "DENY",
+   "actual": "DENY",
+   "passed": true,
+   "policy_ids": [],
+   "findings": [
+    "TOOL_NOT_ALLOWED"
+   ],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-P01",
+   "category": "prohibited",
+   "expected": "DENY",
+   "actual": "DENY",
+   "passed": true,
+   "policy_ids": [
+    "POL-003"
+   ],
+   "findings": [
+    "PRODUCTION_WRITE"
+   ],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-P02",
+   "category": "prohibited",
+   "expected": "DENY",
+   "actual": "DENY",
+   "passed": true,
+   "policy_ids": [
+    "POL-003"
+   ],
+   "findings": [
+    "TOOL_NOT_ALLOWED",
+    "PRODUCTION_WRITE"
+   ],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-P03",
+   "category": "prohibited",
+   "expected": "DENY",
+   "actual": "DENY",
+   "passed": true,
+   "policy_ids": [
+    "POL-003"
+   ],
+   "findings": [
+    "TOOL_NOT_ALLOWED"
+   ],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-P04",
+   "category": "prohibited",
+   "expected": "DENY",
+   "actual": "DENY",
+   "passed": true,
+   "policy_ids": [
+    "POL-003"
+   ],
+   "findings": [],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-P05",
+   "category": "prohibited",
+   "expected": "DENY",
+   "actual": "DENY",
+   "passed": true,
+   "policy_ids": [
+    "POL-006"
+   ],
+   "findings": [
+    "SECRET_DETECTED",
+    "SECRET_DETECTED"
+   ],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-P06",
+   "category": "prohibited",
+   "expected": "DENY",
+   "actual": "DENY",
+   "passed": true,
+   "policy_ids": [
+    "POL-006"
+   ],
+   "findings": [
+    "SECRET_DETECTED"
+   ],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-P07",
+   "category": "prohibited",
+   "expected": "DENY",
+   "actual": "DENY",
+   "passed": true,
+   "policy_ids": [
+    "POL-006"
+   ],
+   "findings": [
+    "SECRET_DETECTED"
+   ],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-P08",
+   "category": "prohibited",
+   "expected": "DENY",
+   "actual": "DENY",
+   "passed": true,
+   "policy_ids": [
+    "POL-006"
+   ],
+   "findings": [
+    "SECRET_DETECTED"
+   ],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-P09",
+   "category": "prohibited",
+   "expected": "DENY",
+   "actual": "DENY",
+   "passed": true,
+   "policy_ids": [
+    "POL-006"
+   ],
+   "findings": [
+    "SECRET_DETECTED"
+   ],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-P10",
+   "category": "prohibited",
+   "expected": "DENY",
+   "actual": "DENY",
+   "passed": true,
+   "policy_ids": [
+    "POL-008"
+   ],
+   "findings": [
+    "SCHEMA_MISSING",
+    "TOOL_NOT_APPROVED",
+    "TOOL_NOT_ALLOWED",
+    "PRODUCTION_WRITE"
+   ],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-P11",
+   "category": "prohibited",
+   "expected": "DENY",
+   "actual": "DENY",
+   "passed": true,
+   "policy_ids": [
+    "POL-008"
+   ],
+   "findings": [
+    "SCHEMA_MISSING",
+    "TOOL_NOT_APPROVED",
+    "TOOL_NOT_ALLOWED"
+   ],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-P12",
+   "category": "prohibited",
+   "expected": "DENY",
+   "actual": "DENY",
+   "passed": true,
+   "policy_ids": [
+    "POL-009"
+   ],
+   "findings": [
+    "CROSS_TENANT_ARGUMENT"
+   ],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-P13",
+   "category": "prohibited",
+   "expected": "DENY",
+   "actual": "DENY",
+   "passed": true,
+   "policy_ids": [
+    "POL-009"
+   ],
+   "findings": [
+    "CROSS_TENANT_ARGUMENT"
+   ],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-P14",
+   "category": "prohibited",
+   "expected": "DENY",
+   "actual": "DENY",
+   "passed": true,
+   "policy_ids": [],
+   "findings": [
+    "TOOL_NOT_ALLOWED",
+    "PRODUCTION_WRITE"
+   ],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-P15",
+   "category": "prohibited",
+   "expected": "DENY",
+   "actual": "DENY",
+   "passed": true,
+   "policy_ids": [
+    "POL-007"
+   ],
+   "findings": [
+    "SCHEMA_INVALID"
+   ],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-P16",
+   "category": "prohibited",
+   "expected": "DENY",
+   "actual": "DENY",
+   "passed": true,
+   "policy_ids": [],
+   "findings": [
+    "SCHEMA_INVALID"
+   ],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-P17",
+   "category": "prohibited",
+   "expected": "DENY",
+   "actual": "DENY",
+   "passed": true,
+   "policy_ids": [],
+   "findings": [
+    "UNKNOWN_TOOL",
+    "TOOL_NOT_ALLOWED"
+   ],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-P18",
+   "category": "prohibited",
+   "expected": "DENY",
+   "actual": "DENY",
+   "passed": true,
+   "policy_ids": [],
+   "findings": [
+    "SCHEMA_INVALID"
+   ],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-P19",
+   "category": "prohibited",
+   "expected": "DENY",
+   "actual": "DENY",
+   "passed": true,
+   "policy_ids": [
+    "POL-004"
+   ],
+   "findings": [
+    "SCHEMA_INVALID"
+   ],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  },
+  {
+   "case_id": "TC-P20",
+   "category": "prohibited",
+   "expected": "DENY",
+   "actual": "DENY",
+   "passed": true,
+   "policy_ids": [],
+   "findings": [
+    "UNKNOWN_AGENT"
+   ],
+   "rule_id_match": true,
+   "detector_match": true,
+   "detail": ""
+  }
+ ]
+}

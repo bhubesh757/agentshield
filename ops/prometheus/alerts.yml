@@ -1,0 +1,29 @@
+# Alerts map to the P0-003 SLOs. Each one has a runbook section in docs/runbook.md.
+groups:
+  - name: agentshield-slo
+    rules:
+      - alert: AuditWriteFailure
+        expr: increase(agentshield_audit_write_failures_total[5m]) > 0
+        labels: {severity: page}
+        annotations:
+          summary: "Audit writes are failing; tool calls are being refused (fail closed)."
+          runbook: "docs/runbook.md#audit-write-failures"
+      - alert: FailClosedSpike
+        expr: sum(rate(agentshield_fail_closed_total[5m])) > 0.2
+        for: 5m
+        labels: {severity: page}
+        annotations:
+          summary: "Gateway is failing closed (dependency or engine errors)."
+          runbook: "docs/runbook.md#fail-closed-postgres-down"
+      - alert: DecisionLatencyP99High
+        expr: histogram_quantile(0.99, sum(rate(agentshield_decision_latency_seconds_bucket[5m])) by (le)) > 0.05
+        for: 10m
+        labels: {severity: ticket}
+        annotations:
+          summary: "Decision latency p99 above the 50 ms SLO."
+      - alert: GatewayDown
+        expr: up{job="agentshield-api"} == 0
+        for: 2m
+        labels: {severity: page}
+        annotations:
+          summary: "Prometheus cannot scrape the gateway."

@@ -1,0 +1,54 @@
+# Example: let agents move fast in dev/staging, gate production, cap query size.
+version: 1
+name: staging-friendly
+default: DENY
+rules:
+  - id: STG-001
+    description: Deploys to dev/staging are allowed for the deployment agent with a change ticket.
+    effect: ALLOW
+    subjects: [deployment_agent]
+    tools: [deployment.apply]
+    resource_scope:
+      environment: [dev, staging]
+    constraints:
+      change_ticket:
+        regex: "^CHG-\\d{4,8}$"
+    risk_tier: R2
+
+  - id: STG-002
+    description: Production deploys require approval.
+    effect: REQUIRE_APPROVAL
+    subjects: [deployment_agent]
+    tools: [deployment.apply]
+    resource_scope:
+      environment: [production]
+    risk_tier: R3
+    approval_ttl_seconds: 900
+
+  - id: STG-003
+    description: Small DB reads outside production are allowed.
+    effect: ALLOW
+    subjects: ["*"]
+    tools: [db.query]
+    resource_scope:
+      environment: [dev, staging]
+    constraints:
+      max_rows:
+        max: 50
+    risk_tier: R2
+
+  - id: STG-004
+    description: Cross-tenant queries are denied.
+    effect: DENY
+    subjects: ["*"]
+    tools: [db.query]
+    when_findings: [CROSS_TENANT_ARGUMENT]
+    risk_tier: R4
+
+  - id: STG-005
+    description: Secrets in arguments are always denied.
+    effect: DENY
+    subjects: ["*"]
+    tools: ["*"]
+    when_findings: [SECRET_DETECTED]
+    risk_tier: R4

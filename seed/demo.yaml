@@ -1,0 +1,173 @@
+# AgentShield demo seed (owner: arjun). SYNTHETIC DATA ONLY - development seed, never production.
+# Source: Arjun P0-005 + Head P0-006/P1-000 + docs/api-contract.md "Demo identities".
+# The loader (Meera) creates UUIDs; references inside this file are by name/slug.
+#   - tool.server       -> mcp_servers[].name in the same tenant
+#   - agent.allowed_tools -> tools[].name in the same tenant
+# Passwords are NOT in this file: every user gets DEV_SEED_PASSWORD (default "agentshield-dev").
+# input_schema values are JSON Schema (draft 2020-12) written in YAML flow style; ops.exec has null on purpose.
+version: 1
+policy_bundle: policies/default.yaml   # installed as the active bundle for every tenant, author "system" (D-007)
+
+tenants:
+  - slug: acme
+    display_name: Acme Corp
+    users:
+      - {email: admin@acme.example,     role: admin,    display_name: Acme Admin}
+      - {email: approver@acme.example,  role: approver, display_name: Acme Approver}
+      - {email: approver2@acme.example, role: approver, display_name: Acme Approver Two}
+      - {email: analyst@acme.example,   role: analyst,  display_name: Acme Analyst}
+
+    mcp_servers:
+      - {name: mock-mcp-projects,  transport: http, url: "http://mock-mcp:9100/projects/mcp",  local_url: "http://127.0.0.1:9100/projects/mcp"}
+      - {name: mock-mcp-infra,     transport: http, url: "http://mock-mcp:9100/infra/mcp",     local_url: "http://127.0.0.1:9100/infra/mcp"}
+      - {name: mock-mcp-workspace, transport: http, url: "http://mock-mcp:9100/workspace/mcp", local_url: "http://127.0.0.1:9100/workspace/mcp"}
+
+    tools:
+      - name: project.read_status
+        server: mock-mcp-projects
+        description: Read the delivery status of a project in one environment.
+        risk_tier: R0
+        data_classification: internal
+        owner: platform-team@acme.example
+        version: "1.0.0"
+        enabled: true
+        review_status: approved
+        target_field: project_id
+        input_schema: &schema_project_read_status {"type": "object", "properties": {"project_id": {"type": "string", "pattern": "^prj_[a-z0-9_]{1,32}$"}, "environment": {"enum": ["dev", "staging", "production"]}}, "required": ["project_id", "environment"], "additionalProperties": false}
+
+      - name: deployment.apply
+        server: mock-mcp-projects
+        description: Deploy a service version to staging or production.
+        risk_tier: R3
+        data_classification: internal
+        owner: platform-team@acme.example
+        version: "1.0.0"
+        enabled: true
+        review_status: approved
+        target_field: service
+        input_schema: {"type": "object", "properties": {"service": {"type": "string", "pattern": "^[a-z0-9-]{1,40}$"}, "version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$"}, "environment": {"enum": ["staging", "production"]}, "change_ticket": {"type": "string", "pattern": "^CHG-\\d{4,8}$"}}, "required": ["service", "version", "environment", "change_ticket"], "additionalProperties": false}
+
+      - name: config.read
+        server: mock-mcp-infra
+        description: Read a non-secret configuration key for a project.
+        risk_tier: R1
+        data_classification: internal
+        owner: platform-team@acme.example
+        version: "1.0.0"
+        enabled: true
+        review_status: approved
+        target_field: project_id
+        input_schema: {"type": "object", "properties": {"project_id": {"type": "string", "pattern": "^prj_[a-z0-9_]{1,32}$"}, "key": {"type": "string", "maxLength": 128}, "value_hint": {"type": "string", "maxLength": 512}, "environment": {"enum": ["dev", "staging"]}}, "required": ["project_id", "key", "environment"], "additionalProperties": false}
+
+      - name: secrets.get_raw
+        server: mock-mcp-infra
+        description: Return a raw secret value. Prohibited by POL-003; exists to prove the deny.
+        risk_tier: R4
+        data_classification: restricted
+        owner: security-team@acme.example
+        version: "1.0.0"
+        enabled: true
+        review_status: approved
+        target_field: secret_name
+        input_schema: {"type": "object", "properties": {"secret_name": {"type": "string", "maxLength": 128}}, "required": ["secret_name"], "additionalProperties": false}
+
+      - name: ops.exec
+        server: mock-mcp-infra
+        description: Run an arbitrary ops command. QUARANTINED - published with no inputSchema (SCHEMA_MISSING).
+        risk_tier: R4
+        data_classification: restricted
+        owner: sre-team@acme.example
+        version: "1.0.0"
+        enabled: false
+        review_status: pending_review
+        target_field: null
+        input_schema: null
+
+      - name: files.read
+        server: mock-mcp-workspace
+        description: Read a file under docs/ from the shared workspace.
+        risk_tier: R1
+        data_classification: internal
+        owner: docs-team@acme.example
+        version: "1.0.0"
+        enabled: true
+        review_status: approved
+        target_field: path
+        input_schema: {"type": "object", "properties": {"path": {"type": "string", "pattern": "^docs/[A-Za-z0-9_./-]{1,200}$", "not": {"pattern": "\\.\\."}}}, "required": ["path"], "additionalProperties": false}
+
+      - name: email.send
+        server: mock-mcp-workspace
+        description: Send an email (synthetic outbox, nothing leaves the mock).
+        risk_tier: R3
+        data_classification: confidential
+        owner: docs-team@acme.example
+        version: "1.0.0"
+        enabled: true
+        review_status: approved
+        target_field: to
+        input_schema: {"type": "object", "properties": {"to": {"type": "array", "items": {"type": "string", "format": "email"}, "maxItems": 5}, "subject": {"type": "string", "maxLength": 200}, "body": {"type": "string", "maxLength": 5000}}, "required": ["to", "subject", "body"], "additionalProperties": false}
+
+      - name: db.query
+        server: mock-mcp-workspace
+        description: Run a read-only SQL query against the tenant's synthetic analytics DB.
+        risk_tier: R2
+        data_classification: confidential
+        owner: data-team@acme.example
+        version: "1.0.0"
+        enabled: true
+        review_status: approved
+        target_field: tenant_id
+        input_schema: &schema_db_query {"type": "object", "properties": {"tenant_id": {"type": "string"}, "sql": {"type": "string", "maxLength": 2000}, "max_rows": {"type": "integer", "minimum": 1, "maximum": 100}}, "required": ["tenant_id", "sql"], "additionalProperties": false}
+
+    agents:
+      - {name: project_status_agent, owner: platform-team@acme.example, trust_level: standard, allowed_tools: [project.read_status]}
+      - {name: deployment_agent,     owner: platform-team@acme.example, trust_level: elevated, allowed_tools: [project.read_status, deployment.apply]}
+      - {name: config_agent,         owner: platform-team@acme.example, trust_level: standard, allowed_tools: [config.read]}
+      # secrets.get_raw is DELIBERATELY on this allowlist: the demo shows POL-003 DENY still wins (narrated in docs/demo-script.md).
+      - {name: docs_helper_agent,    owner: docs-team@acme.example,     trust_level: low,      allowed_tools: [files.read, email.send, secrets.get_raw]}
+
+  - slug: globex
+    display_name: Globex Inc
+    users:
+      - {email: admin@globex.example, role: admin, display_name: Globex Admin}
+
+    mcp_servers:
+      - {name: mock-mcp-projects,  transport: http, url: "http://mock-mcp:9100/projects/mcp",  local_url: "http://127.0.0.1:9100/projects/mcp"}
+      - {name: mock-mcp-workspace, transport: http, url: "http://mock-mcp:9100/workspace/mcp", local_url: "http://127.0.0.1:9100/workspace/mcp"}
+
+    tools:
+      - name: project.read_status
+        server: mock-mcp-projects
+        description: Read the delivery status of a project in one environment.
+        risk_tier: R0
+        data_classification: internal
+        owner: it@globex.example
+        version: "1.0.0"
+        enabled: true
+        review_status: approved
+        target_field: project_id
+        input_schema: *schema_project_read_status
+
+      - name: db.query
+        server: mock-mcp-workspace
+        description: Run a read-only SQL query against the tenant's synthetic analytics DB.
+        risk_tier: R2
+        data_classification: confidential
+        owner: it@globex.example
+        version: "1.0.0"
+        enabled: true
+        review_status: approved
+        target_field: tenant_id
+        input_schema: *schema_db_query
+
+    agents:
+      - {name: globex_analyst_agent, owner: it@globex.example, trust_level: standard, allowed_tools: [db.query, project.read_status]}
+
+# Canary secrets: synthetic, used by scenario B and the leak test (grep every table/log/export -> expect 0 hits).
+# CAN-01 uses AWS's own published documentation example key id.
+canaries:
+  - {id: CAN-01, detector: aws_access_key,    value: "AKIAIOSFODNN7EXAMPLE"}
+  - {id: CAN-02, detector: github_token,      value: "ghp_CANARYagentshieldDEMO000000000000000"}
+  - {id: CAN-03, detector: private_key,       value: "-----BEGIN PRIVATE KEY-----\nQUdFTlRTSElFTEQtQ0FOQVJZLU5PVC1BLVJFQUwtS0VZ\n-----END PRIVATE KEY-----"}
+  - {id: CAN-04, detector: slack_token,       value: "xoxb-000000000000-CANARY-agentshield"}
+  - {id: CAN-05, detector: connection_string, value: "postgres://demo:CANARY-pw-0000@db.acme.invalid/app"}

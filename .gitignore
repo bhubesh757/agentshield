@@ -1,0 +1,27 @@
+# secrets
+.env
+.env.*
+!.env.example
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.hypothesis/
+*.egg-info/
+build/
+# node
+node_modules/
+dist/
+dashboard/test-results/
+dashboard/playwright-report/
+# local data
+pgdata/
+.pgserver/
+*.sqlite
+*.sqlite3
+*.db
+.DS_Store

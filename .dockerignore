@@ -1,0 +1,21 @@
+# Build context = repo root for backend/ and mock_mcp/ images. Keep secrets and bulk out.
+.git
+.github
+.env
+.env.*
+!.env.example
+**/.venv
+**/node_modules
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.ruff_cache
+**/.mypy_cache
+**/.hypothesis
+**/*.sqlite*
+**/.pgserver
+dashboard
+team_logs
+.claude
+docs
+*.md

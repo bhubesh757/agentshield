@@ -1,0 +1,118 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Design tokens. All colour pairs are chosen for WCAG AA (>= 4.5:1) text contrast
+   on --bg and --panel in their theme. Accent is for interaction/focus only;
+   it is never used as a status colour. */
+:root,
+[data-theme='dark'] {
+  --bg: 11 15 20;
+  --panel: 17 24 33;
+  --raised: 24 33 44;
+  --border: 30 39 51;
+  --border-strong: 48 61 78;
+  --fg: 226 232 240;
+  --muted: 163 177 194;
+  --subtle: 122 138 158;
+  --accent: 45 212 191;
+  --accent-fg: 4 47 46;
+  --allow: 74 222 128;
+  --deny: 248 113 113;
+  --approval: 251 191 36;
+  --info: 96 165 250;
+  --r0: 148 163 184;
+  --r1: 96 165 250;
+  --r2: 251 191 36;
+  --r3: 251 146 60;
+  --r4: 248 113 113;
+  color-scheme: dark;
+}
+
+[data-theme='light'] {
+  --bg: 246 248 251;
+  --panel: 255 255 255;
+  --raised: 241 245 249;
+  --border: 226 232 240;
+  --border-strong: 203 213 225;
+  --fg: 15 23 42;
+  --muted: 71 85 105;
+  --subtle: 92 106 128;
+  --accent: 15 118 110;
+  --accent-fg: 255 255 255;
+  --allow: 21 128 61;
+  --deny: 185 28 28;
+  --approval: 180 83 9;
+  --info: 29 78 216;
+  --r0: 92 106 128;
+  --r1: 29 78 216;
+  --r2: 161 98 7;
+  --r3: 194 65 12;
+  --r4: 185 28 28;
+  color-scheme: light;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-bg font-sans text-[13px] text-fg antialiased;
+    font-feature-settings: 'cv11', 'ss01', 'tnum';
+  }
+  :focus-visible {
+    @apply outline-none ring-2 ring-accent ring-offset-1 ring-offset-bg;
+  }
+  ::selection {
+    background: rgb(var(--accent) / 0.3);
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--border-strong)) transparent;
+  }
+}
+
+@layer components {
+  .mono {
+    @apply font-mono text-[12px] tracking-tight;
+  }
+  .label-caps {
+    @apply text-2xs font-semibold uppercase tracking-[0.08em] text-subtle;
+  }
+  .field {
+    @apply h-8 w-full rounded border border-border bg-bg px-2.5 text-[13px] text-fg placeholder:text-subtle hover:border-border-strong disabled:opacity-50;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* React Flow theming through the same tokens */
+.react-flow {
+  --xy-background-color: rgb(var(--bg));
+  --xy-node-background-color: rgb(var(--panel));
+  --xy-node-border: 1px solid rgb(var(--border-strong));
+  --xy-node-color: rgb(var(--fg));
+  --xy-controls-button-background-color: rgb(var(--panel));
+  --xy-controls-button-color: rgb(var(--fg));
+  --xy-controls-button-border-color: rgb(var(--border));
+  --xy-controls-button-background-color-hover: rgb(var(--raised));
+  --xy-minimap-background-color: rgb(var(--panel));
+  --xy-edge-label-background-color: rgb(var(--panel));
+  --xy-edge-label-color: rgb(var(--fg));
+  --xy-attribution-background-color: transparent;
+}
+.cm-editor {
+  @apply h-full text-[12.5px];
+}
+.cm-editor.cm-focused {
+  outline: none;
+}

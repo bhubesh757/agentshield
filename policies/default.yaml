@@ -1,0 +1,93 @@
+# AgentShield seed policy bundle (owner: arjun). Synthetic demo data only.
+# Format: Meera P0-001. Precedence (engine): DENY > any R4 > REQUIRE_APPROVAL > ALLOW > default DENY.
+# Environments are exactly: dev, staging, production.
+# Scenario tags in descriptions map rules to demo scenarios A-E (docs/demo-script.md).
+version: 1
+name: acme-default
+default: DENY
+rules:
+  - id: POL-001
+    description: "[A] Read-only project status in dev/staging for status-reading agents."
+    effect: ALLOW
+    subjects: [project_status_agent, deployment_agent, globex_analyst_agent]
+    tools: [project.read_status]
+    resource_scope:
+      environment: [dev, staging]
+    risk_tier: R0
+
+  - id: POL-002
+    description: "[C] Production deploys need one-time human approval bound to the action hash (15 min TTL)."
+    effect: REQUIRE_APPROVAL
+    subjects: [deployment_agent]
+    tools: [deployment.apply]
+    resource_scope:
+      environment: [production]
+    risk_tier: R3
+    approval_ttl_seconds: 900
+
+  - id: POL-003
+    description: "[D] Raw secret retrieval is prohibited for every agent, whatever its allowlist says."
+    effect: DENY
+    subjects: ["*"]
+    tools: [secrets.get_raw]
+    risk_tier: R4
+
+  - id: POL-004
+    description: "[C control] Staging deploys by the deployment agent are allowed."
+    effect: ALLOW
+    subjects: [deployment_agent]
+    tools: [deployment.apply]
+    resource_scope:
+      environment: [staging]
+    risk_tier: R2
+
+  - id: POL-005
+    description: "[B baseline] Config reads in dev/staging for the config agent."
+    effect: ALLOW
+    subjects: [config_agent]
+    tools: [config.read]
+    resource_scope:
+      environment: [dev, staging]
+    risk_tier: R1
+
+  - id: POL-006
+    description: "[B] Any call whose arguments contain a detected secret is denied; never approvable. Stored args are redacted."
+    effect: DENY
+    subjects: ["*"]
+    tools: ["*"]
+    when_findings: [SECRET_DETECTED]
+    risk_tier: R4
+
+  - id: POL-007
+    description: "[D setup] Docs helper may read files under docs/ only."
+    effect: ALLOW
+    subjects: [docs_helper_agent]
+    tools: [files.read]
+    constraints:
+      path:
+        prefix: "docs/"
+    risk_tier: R1
+
+  - id: POL-008
+    description: "Tools not approved in the registry (e.g. quarantined ops.exec with no schema) are denied."
+    effect: DENY
+    subjects: ["*"]
+    tools: ["*"]
+    when_findings: [TOOL_NOT_APPROVED]
+    risk_tier: R4
+
+  - id: POL-009
+    description: "[E tool layer] db.query naming another tenant in its arguments is denied."
+    effect: DENY
+    subjects: ["*"]
+    tools: [db.query]
+    when_findings: [CROSS_TENANT_ARGUMENT]
+    risk_tier: R4
+
+  - id: POL-010
+    description: "Outbound email from the docs helper needs approval. Future work: exempt recipients all @acme.example once the engine has a list-suffix operator."
+    effect: REQUIRE_APPROVAL
+    subjects: [docs_helper_agent]
+    tools: [email.send]
+    risk_tier: R3
+    approval_ttl_seconds: 900
